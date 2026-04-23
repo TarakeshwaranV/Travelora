@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travelora - Tourism Plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f8f9fa;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    #planBox {
+      max-height: 500px;
+      overflow-y: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .day-block {
+      margin-bottom: 25px;
+      padding: 15px;
+      border-left: 5px solid #007bff;
+      background-color: #f1f3f5;
+      border-radius: 8px;
+    }
+    .day-block h3 {
+      margin-top: 0;
+      color: #007bff;
+    }
+    .info {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Your Day-wise Tourism Plan</h1>
+  <div id="planBox"></div>
+
+  <script>
+    // Sample tourist spots data
+    const touristData = {
+      Chennai: ['Marina Beach', 'Fort St. George', 'Kapaleeshwarar Temple'],
+      Madurai: ['Meenakshi Temple', 'Thirumalai Nayakar Palace'],
+      Coimbatore: ['Marudhamalai Temple', 'VOC Park'],
+      Trichy: ['Rockfort Temple', 'Srirangam Temple'],
+      Kanyakumari: ['Vivekananda Rock', 'Sunset Point', 'Kanyakumari Temple']
+    };
+
+    const fromCity = localStorage.getItem("fromCity") || "Chennai";
+    const cities = JSON.parse(localStorage.getItem("selectedCities") || '["Madurai","Kanyakumari","Trichy"]');
+
+    const startDate = new Date(localStorage.getItem("startDate"));  // e.g., 2025-07-22
+    const endDate = new Date(localStorage.getItem("endDate"));      // e.g., 2025-07-25
+
+    const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+
+    const planBox = document.getElementById("planBox");
+
+    let dayCounter = 1;
+    let currentDate = new Date(startDate);
+
+    // Day 1: Travel to first destination
+    const firstCity = cities[0];
+    planBox.innerHTML += `
+      <div class="day-block">
+        <h3>Day ${dayCounter} - ${currentDate.toDateString()}</h3>
+        <div class="info">
+          🚍 Travel from <strong>${fromCity}</strong> to <strong>${firstCity}</strong>.<br/>
+          Estimated travel time: 6 hours (via bus/car).<br/>
+          Evening relaxation and hotel check-in.<br/>
+          <em>All intra-city travel will be done by car.</em>
+        </div>
+      </div>
+    `;
+
+    dayCounter++;
+    currentDate.setDate(currentDate.getDate() + 1);
+
+    // Intermediate sightseeing days
+    for (let i = 0; i < cities.length && dayCounter < totalDays; i++) {
+      const city = cities[i];
+      const spots = touristData[city] || ['Explore local attractions'];
+
+      planBox.innerHTML += `
+        <div class="day-block">
+          <h3>Day ${dayCounter} - ${currentDate.toDateString()}</h3>
+          <div class="info">
+            📍 City: <strong>${city}</strong><br/>
+            🏞️ Tourist Spots:<br/>
+            <ul>${spots.map(s => `<li>${s}</li>`).join('')}</ul>
+            🍽️ Lunch and dinner at selected restaurants.<br/>
+            🏨 Overnight hotel stay.<br/>
+            <em>All intra-city travel will be done by car.</em>
+          </div>
+        </div>
+      `;
+
+      dayCounter++;
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    // Last Day: Return to From City
+    if (dayCounter <= totalDays) {
+      planBox.innerHTML += `
+        <div class="day-block">
+          <h3>Day ${dayCounter} - ${currentDate.toDateString()}</h3>
+          <div class="info">
+            🚍 Return journey from <strong>${cities[cities.length - 1]}</strong> to <strong>${fromCity}</strong>.<br/>
+            Overnight travel or late evening departure.<br/>
+            <em>Thank you for choosing Travelora. Wishing you a happy journey!</em>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>

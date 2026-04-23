@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travelora Checklist Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #fff);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .category {
+      margin-top: 30px;
+    }
+
+    .category h2 {
+      font-size: 18px;
+      color: #004d40;
+      border-bottom: 2px solid #b2dfdb;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 10px;
+      accent-color: #00796b;
+    }
+
+    .editable-item {
+      flex: 1;
+      padding: 6px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    #weatherInfo {
+      font-weight: bold;
+      color: #00796b;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Travelora Packing Checklist</h1>
+
+    <select id="citySelect">
+      <option value="">Select City</option>
+      <option value="Chennai">Chennai</option>
+      <option value="Ooty">Ooty</option>
+      <option value="Madurai">Madurai</option>
+      <option value="Coimbatore">Coimbatore</option>
+      <option value="Kanyakumari">Kanyakumari</option>
+      <option value="Trichy">Trichy</option>
+      <option value="Salem">Salem</option>
+      <option value="Thanjavur">Thanjavur</option>
+      <option value="Rameswaram">Rameswaram</option>
+      <option value="Yercaud">Yercaud</option>
+    </select>
+
+    <select id="transportSelect">
+      <option value="">Select Transport Mode</option>
+      <option value="Flight">Flight</option>
+      <option value="Train">Train</option>
+      <option value="Bus">Bus</option>
+    </select>
+
+    <div id="weatherInfo"></div>
+    <div id="checklistContainer"></div>
+
+    <div class="category">
+      <h2>Add Your Own Essentials</h2>
+      <div class="checklist-item">
+        <input type="text" id="customItemInput" placeholder="Enter custom item" class="editable-item">
+        <button onclick="addCustomItem()">Add</button>
+      </div>
+      <div id="customItemsContainer"></div>
+    </div>
+
+    <button onclick="goToPDF()">Generate PDF</button>
+
+    <div class="footer">
+      Travelora © 2025 | Plan Smart. Travel Seamless.
+    </div>
+  </div>
+
+  <script>
+    const checklistData = {
+      Chennai: ["Sunscreen", "Cotton Clothes", "Water Bottle", "Beach Towel"],
+      Ooty: ["Warm Jacket", "Gloves", "Thermal Wear", "Umbrella"],
+      Madurai: ["Light Clothing", "Sunglasses", "Camera", "Snacks"],
+      Coimbatore: ["Casual Wear", "Power Bank", "Shoes", "Raincoat"],
+      Kanyakumari: ["Beachwear", "Camera", "Flip-flops", "Hat"],
+      Trichy: ["Light Clothing", "ID Proof", "Snacks", "Water Bottle"],
+      Salem: ["Comfortable Shoes", "Umbrella", "Sunglasses", "Travel Pillow"],
+      Thanjavur: ["Traditional Wear", "Camera", "Guidebook", "Water Bottle"],
+      Rameswaram: ["Religious Attire", "Footwear", "Sunscreen", "Towel"],
+      Yercaud: ["Sweater", "Walking Shoes", "Umbrella", "Snacks"]
+    };
+
+    const transportData = {
+      Flight: ["Boarding Pass", "ID Proof", "Neck Pillow", "Flight Ticket", "Luggage"],
+      Train: ["Train Ticket", "Power Bank", "Aadhar Card"],
+      Bus: ["Bus Ticket", "Water Bottle", "Travel Pillow"]
+    };
+
+    const checklistContainer = document.getElementById("checklistContainer");
+
+    async function getWeather(city) {
+      const apiKey = "86c4f904a770300b9c6c89d6dd5a0ef1"; // Replace with your OpenWeatherMap API key
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod === 200) {
+          const temp = data.main.temp;
+          const condition = data.weather[0].main;
+          document.getElementById("weatherInfo").innerText =
+            `Weather in ${city}: ${temp}°C, ${condition}`;
+        } else {
+          document.getElementById("weatherInfo").innerText =
+            `Weather data not available for ${city}`;
+        }
+      } catch (error) {
+        console.error("Error fetching weather:", error);
+        document.getElementById("weatherInfo").innerText = "Error fetching weather data.";
+      }
+    }
+
+    function updateChecklist() {
+      const city = document.getElementById("citySelect").value;
+      const transport = document.getElementById("transportSelect").value;
+
+      checklistContainer.innerHTML = "";
+      getWeather(city);
+
+      if (city) {
+        const cityItems = checklistData[city];
+        const citySection = document.createElement("div");
+        citySection.className = "category";
+        citySection.innerHTML = `<h2>City-Based Items (${city})</h2>`;
+        cityItems.forEach((item, index) => {
+          citySection.innerHTML += `
+            <div class="checklist-item">
+              <input type="checkbox" id="city${index}">
+              <input type="text" value="${item}" class="editable-item">
+            </div>`;
+        });
+        checklistContainer.appendChild(citySection);
+      }
+
+      if (transport) {
+        const transportItems = transportData[transport];
+        const transportSection = document.createElement("div");
+        transportSection.className = "category";
+        transportSection.innerHTML = `<h2>Transport Essentials (${transport})</h2>`;
+        transportItems.forEach((item, index) => {
+          transportSection.innerHTML += `
+            <div class="checklist-item">
+              <input type="checkbox" id="transport${index}">
+              <input type="text" value="${item}" class="editable-item">
+            </div>`;
+        });
+        checklistContainer.appendChild(transportSection);
+      }
+    }
+
+    function addCustomItem() {
+      const input = document.getElementById("customItemInput");
+      const value = input.value.trim();
+      if (value === "") return;
+
+      const container = document.getElementById("customItemsContainer");
+      const index = container.children.length;
+
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "checklist-item";
+      itemDiv.innerHTML = `
+        <input type="checkbox" id="custom${index}">
+        <input type="text" value="${value}" class="editable-item">
+      `;
+      container.appendChild(itemDiv);
+      input.value = "";
+    }
+
+    function goToPDF() {
+      const editedItems = Array.from(document.querySelectorAll('.editable-item')).map(input => input.value);
+      localStorage.setItem("finalChecklist", JSON.stringify(editedItems));
+      window.location.href = "checklist-pdf.html";
+    }
+
+    document.getElementById("citySelect").addEventListener("change", updateChecklist);
+    document.getElementById("transportSelect").addEventListener("change", updateChecklist);
+  </script>
+</body>
+</html>

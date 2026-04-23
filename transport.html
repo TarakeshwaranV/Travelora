@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travelora - Transport Selection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      background: url('https://images.unsplash.com/photo-1502920917128-1aa500764ce7?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+      background-size: cover;
+      padding: 2rem;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      margin: 2rem 0 1.5rem;
+      font-size: 2.7rem;
+      color: #ffffff;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+    }
+    form {
+      max-width: 700px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    }
+    .transport-options {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 2rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 1rem;
+      border-radius: 12px;
+      background: #f1f1f1;
+      transition: transform 0.3s, background 0.3s;
+      border: 2px solid transparent;
+    }
+    .option:hover {
+      transform: scale(1.05);
+      background: #e0e0e0;
+    }
+    .option.selected {
+      border: 2px solid #1565c0;
+      background: #e3f2fd;
+    }
+    .option img {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 0.5rem;
+      filter: grayscale(100%);
+    }
+    .option span {
+      font-weight: 600;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.3rem;
+      font-weight: 600;
+      color: #1565c0;
+    }
+    select {
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1rem;
+      border: 1.5px solid #bbb;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: #1565c0;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #0d47a1;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Plan Your Trip - Travelora</h1>
+
+<form id="transportForm">
+  <div class="transport-options">
+    <div class="option" onclick="selectTransport(this, 'flight')">
+      <img src="https://img.icons8.com/ios-filled/100/000000/airport.png" alt="Flight" />
+      <span>Flight</span>
+    </div>
+    <div class="option" onclick="selectTransport(this, 'train')">
+      <img src="https://img.icons8.com/ios-filled/100/000000/train.png" alt="Train" />
+      <span>Train</span>
+    </div>
+    <div class="option" onclick="selectTransport(this, 'bus')">
+      <img src="https://img.icons8.com/ios-filled/100/000000/bus.png" alt="Bus" />
+      <span>Bus</span>
+    </div>
+    <div class="option" onclick="selectTransport(this, 'car')">
+      <img src="https://img.icons8.com/ios-filled/100/000000/car--v1.png" alt="Car" />
+      <span>Car</span>
+    </div>
+  </div>
+
+  <label for="from">From</label>
+  <select id="from" required></select>
+
+  <label for="to">To</label>
+  <select id="to" required></select>
+
+  <button type="submit">Continue</button>
+</form>
+
+<script>
+  const airportCities = [
+    "Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem",
+    "Thoothukkudi"
+  ];
+  const allCities = [
+    "Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem",
+    "Ambattur", "Tirunelveli", "Tiruppur", "Avadi", "Tiruvottiyur",
+    "Thoothukkudi", "Nagercoil", "Thanjavur", "Pallavaram", "Dindigul",
+    "Vellore", "Tambaram", "Cuddalore", "Kancheepuram", "Alandur",
+    "Erode", "Tiruvannamalai", "Kumbakonam", "Rajapalayam", "Kurichi",
+    "Madavaram", "Pudukkottai", "Hosur", "Ambur", "Karaikkudi",
+    "Neyveli", "Nagapattinam"
+  ];
+
+  let selectedMode = null;
+
+  function populateCities(list) {
+    const from = document.getElementById('from');
+    const to = document.getElementById('to');
+    from.innerHTML = '<option value="" disabled selected>Select starting city</option>';
+    to.innerHTML = '<option value="" disabled selected>Select destination city</option>';
+    list.forEach(city => {
+      from.add(new Option(city, city));
+      to.add(new Option(city, city));
+    });
+  }
+
+  function selectTransport(element, mode) {
+    selectedMode = mode;
+    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+
+    const cities = (mode === 'flight') ? airportCities : allCities;
+    populateCities(cities);
+    localStorage.setItem('tripTransport', mode);
+  }
+
+  document.getElementById('transportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const from = document.getElementById('from').value;
+    const to = document.getElementById('to').value;
+
+    if (!selectedMode) {
+      alert("Please select a mode of transport.");
+      return;
+    }
+
+    if (from === to) {
+      alert("From and To cannot be the same.");
+      return;
+    }
+
+    localStorage.setItem('tripFrom', from);
+    localStorage.setItem('tripTo', to);
+
+    switch (selectedMode) {
+      case 'flight': window.location.href = 'flight-booking.html'; break;
+      case 'train': window.location.href = 'train-booking.html'; break;
+      case 'bus': window.location.href = 'bus-booking.html'; break;
+      case 'car': window.location.href = 'car-booking.html'; break;
+      default: alert("Unknown transport mode.");
+    }
+  });
+</script>
+
+</body>
+</html>

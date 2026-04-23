@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travelora Profile Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+      text-align: center;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 900px;
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      margin: auto;
+    }
+    h1 {
+      color: #0D47A1;
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+    }
+    .profile-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    #profilePic {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #0D47A1;
+      margin-bottom: 10px;
+    }
+    .info {
+      text-align: left;
+      flex: 1;
+      min-width: 280px;
+    }
+    .info label {
+      font-weight: bold;
+      display: block;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .editable {
+      background: #f9f9f9;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+      min-height: 40px;
+      font-size: 1rem;
+    }
+    #editableLocation, #editableBio { min-height: 60px; }
+    select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin: 1rem 0;
+      width: 200px;
+    }
+    .dashboard {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+    .card {
+      background: #f0f0f0;
+      padding: 1rem;
+      border-radius: 12px;
+      width: 240px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    button {
+      background: #0D47A1;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+    button:hover { background: #06397A; }
+    .back-button {
+      background: #777;
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+    .back-button:hover { background: #555; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Travelora Profile Dashboard</h1>
+
+  <div class="profile-section">
+    <div>
+      <img id="profilePic" src="default.jpg" alt="Profile Picture" />
+      <input type="file" id="profileInput" accept="image/*" />
+    </div>
+
+    <div class="info">
+      <label>Username:</label>
+      <div id="editableUsername" class="editable" contenteditable="false">Loading...</div>
+
+      <label>Location:</label>
+      <div id="editableLocation" class="editable" contenteditable="true">Loading...</div>
+
+      <label>Bio:</label>
+      <div id="editableBio" class="editable" contenteditable="true">Loading...</div>
+    </div>
+  </div>
+
+  <label for="themeColor">Select Theme:</label>
+  <select id="themeColor">
+    <option value="linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%)">Default</option>
+    <option value="linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%)">Warm</option>
+    <option value="linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)">Cool</option>
+    <option value="linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)">Green</option>
+  </select>
+
+  <div class="dashboard">
+    <div class="card" onclick="viewFullHistory()">
+      <h3>Travel History</h3>
+      <p id="travelHistory">Loading...</p>
+    </div>
+    <div class="card">
+      <h3>Achievements</h3>
+      <p id="achievements">🏅 Explorer Badge</p>
+    </div>
+    <div class="card">
+      <h3>Upcoming Trip</h3>
+      <p id="nextTrip">Checking...</p>
+    </div>
+  </div>
+
+  <button onclick="saveProfile()">Save Changes</button>
+  <button class="back-button" onclick="goBack()">Back to Homepage</button>
+</div>
+
+<script>
+  document.getElementById('themeColor').addEventListener('change', function () {
+    document.body.style.background = this.value;
+  });
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const username = localStorage.getItem('username');
+    if (!username) {
+      alert("No user logged in!");
+      return;
+    }
+
+    try {
+      const res = await fetch(`http://localhost:5000/user-profile?username=${username}`);
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById('editableUsername').innerText = data.username || '';
+        document.getElementById('editableLocation').innerText = data.location || '';
+        document.getElementById('editableBio').innerText = data.bio || '';
+        if (data.profilePic) {
+          document.getElementById('profilePic').src = `http://localhost:5000${data.profilePic}`;
+        }
+
+        loadTravelHistory(username);
+      } else {
+        alert(data.error || 'Could not fetch profile');
+      }
+    } catch (err) {
+      console.error('Fetch error:', err);
+      alert('Error loading profile');
+    }
+  });
+
+  async function loadTravelHistory(username) {
+    try {
+      const res = await fetch(`http://localhost:5000/user-travel-history?username=${username}`);
+      const data = await res.json();
+
+      if (res.ok && data.history.length > 0) {
+        const today = new Date();
+
+        const pastTrips = data.history.filter(trip => new Date(trip.date) < today)
+                                      .sort((a, b) => new Date(b.date) - new Date(a.date));
+        const futureTrips = data.history.filter(trip => new Date(trip.date) >= new Date(today.toDateString()))
+                                        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        if (pastTrips.length > 0) {
+          const lastTrip = pastTrips[0];
+          document.getElementById('travelHistory').innerText =
+            `${lastTrip.transport.toUpperCase()}: ${lastTrip.from} ➔ ${lastTrip.to} on ${lastTrip.date}`;
+        } else {
+          document.getElementById('travelHistory').innerText = 'No completed trips';
+        }
+
+        if (futureTrips.length > 0) {
+          const nextTrip = futureTrips[0];
+          document.getElementById('nextTrip').innerText =
+            `${nextTrip.transport.toUpperCase()}: ${nextTrip.from} ➔ ${nextTrip.to} on ${nextTrip.date}`;
+        } else {
+          document.getElementById('nextTrip').innerText = 'No upcoming trips';
+        }
+
+      } else {
+        document.getElementById('travelHistory').innerText = 'No trips recorded';
+        document.getElementById('nextTrip').innerText = 'No upcoming trips';
+      }
+
+    } catch (err) {
+      console.error('Error fetching travel history:', err);
+      document.getElementById('travelHistory').innerText = 'Error loading history';
+      document.getElementById('nextTrip').innerText = 'Error loading trips';
+    }
+  }
+
+  function saveProfile() {
+    const username = localStorage.getItem('username');
+    const location = document.getElementById('editableLocation').innerText.trim();
+    const bio = document.getElementById('editableBio').innerText.trim();
+    const profileInput = document.getElementById('profileInput');
+
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('location', location);
+    formData.append('bio', bio);
+    if (profileInput.files[0]) {
+      formData.append('profilePic', profileInput.files[0]);
+    }
+
+    fetch('http://localhost:5000/update-profile', {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.user?.profilePic) {
+        document.getElementById('profilePic').src = `http://localhost:5000${data.user.profilePic}`;
+      }
+      alert('Profile updated successfully!');
+    })
+    .catch(err => {
+      console.error('Save error:', err);
+      alert('Server error while saving profile.');
+    });
+  }
+
+  function viewFullHistory() {
+    window.location.href = 'travel-history.html';
+  }
+
+  function goBack() {
+    window.location.href = 'index.html';
+  }
+</script>
+
+</body>
+</html>

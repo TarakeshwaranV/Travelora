@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Train Booking - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Quicksand', sans-serif; background: linear-gradient(to right, #e3f2fd, #ffffff); padding: 2rem; color: #333; }
+    h2 { text-align: center; color: #1565c0; margin-bottom: 2rem; }
+    .train-card { background: white; border-left: 5px solid #1e88e5; margin: 1rem auto; padding: 1rem 1.5rem; border-radius: 8px; max-width: 600px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .train-card h3 { margin-bottom: 0.5rem; color: #0d47a1; }
+    .train-card button { background: #1565c0; color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; margin-top: 0.8rem; cursor: pointer; }
+    .train-card button:hover { background: #0d47a1; }
+  </style>
+</head>
+<body>
+
+<h2>Available Trains from <span id="fromCity"></span> to <span id="toCity"></span></h2>
+
+<div id="trainList"></div>
+
+<script>
+  const from = localStorage.getItem('tripFrom');
+  const to = localStorage.getItem('tripTo');
+  document.getElementById("fromCity").innerText = from;
+  document.getElementById("toCity").innerText = to;
+
+  const list = document.getElementById("trainList");
+
+  fetch(`http://localhost:5000/api/trains?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    .then(response => response.json())
+    .then(trains => {
+      if (!trains || trains.length === 0) {
+        list.innerHTML = `<p style="text-align:center;">No trains available from ${from} to ${to}.</p>`;
+        return;
+      }
+
+      trains.forEach(train => {
+        const div = document.createElement("div");
+        div.className = "train-card";
+        div.innerHTML = `
+          <h3>${train.name} (${train.trainNumber})</h3>
+          <p>Departure: ${train.departureTime}</p>
+          <p>Duration: ${train.duration}</p>
+          <p>Class: ${train.class}</p>
+          <button onclick='bookNow(${JSON.stringify(train)})'>Book Now</button>
+        `;
+        list.appendChild(div);
+      });
+    });
+
+  function bookNow(train) {
+    localStorage.setItem('selectedTrain', JSON.stringify(train));
+    window.location.href = 'train-status.html';
+  }
+</script>
+
+</body>
+</html>

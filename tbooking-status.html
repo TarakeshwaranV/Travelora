@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Status - Travelora</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background: #f0f8ff;
+      padding: 2rem;
+    }
+
+    .box {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #0D47A1;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: auto;
+      margin-top: 2rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .success {
+      display: none;
+    }
+
+    button {
+      padding: 0.7rem 1.5rem;
+      background: #43A047;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+
+    button:hover {
+      background: #388E3C;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Booking Status</h1>
+  <div id="loading" class="spinner"></div>
+
+  <div id="success" class="success">
+    <h2>✅ Booking Confirmed!</h2>
+    <p id="details"></p>
+    <button onclick="generatePDF()">Download Booking PDF</button>
+  </div>
+</div>
+
+<script>
+  const booking = JSON.parse(localStorage.getItem("confirmedBooking"));
+  const username = booking.username || "Guest";
+  const status = booking.status || booking.Status || "Confirmed";
+
+  setTimeout(() => {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("success").style.display = "block";
+
+    const info = `
+      <strong>User:</strong> ${username}<br>
+      <strong>Bus:</strong> ${booking.busName}<br>
+      <strong>Route:</strong> ${booking.from} ➜ ${booking.to}<br>
+      <strong>Date:</strong> ${booking.date}<br>
+      <strong>Time:</strong> ${booking.time}<br>
+      <strong>Type:</strong> ${booking.type}<br>
+      <strong>Seats:</strong> ${booking.seats.join(", ")}<br>
+      <strong>Price:</strong> ₹${booking.price}<br>
+      <strong>Status:</strong> ${status}
+    `;
+    document.getElementById("details").innerHTML = info;
+  }, 2000);
+
+  function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text("Travelora Bus Booking Confirmation", 20, 20);
+
+    doc.setFontSize(12);
+    doc.text(`User: ${username}`, 20, 40);
+    doc.text(`Bus: ${booking.busName}`, 20, 50);
+    doc.text(`Route: ${booking.from} ➜ ${booking.to}`, 20, 60);
+    doc.text(`Date: ${booking.date}`, 20, 70);
+    doc.text(`Time: ${booking.time}`, 20, 80);
+    doc.text(`Type: ${booking.type}`, 20, 90);
+    doc.text(`Seats: ${booking.seats.join(", ")}`, 20, 100);
+    doc.text(`Price: ₹${booking.price}`, 20, 110);
+    doc.text(`Status: ${status}`, 20, 120);
+    doc.text(`Thank you for booking with Travelora!`, 20, 140);
+
+    doc.save(`Travelora_BusBooking_${username}.pdf`);
+
+    // ✅ Redirect to icont.html after 1.5 seconds
+    setTimeout(() => {
+      window.location.href = "icont.html";
+    }, 1500);
+  }
+</script>
+
+</body>
+</html>

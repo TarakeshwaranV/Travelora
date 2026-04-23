@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Passenger Details - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+      padding: 3rem;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .form-container {
+      background: #ffffff;
+      padding: 2.5rem 2rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      color: #e65100;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+
+    label {
+      font-weight: 500;
+      margin-top: 1rem;
+      display: block;
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin-top: 8px;
+      font-size: 1rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    input:focus {
+      border-color: #e65100;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 0;
+      border-radius: 10px;
+      border: none;
+      background-color: #e65100;
+      color: #fff;
+      font-weight: bold;
+      margin-top: 2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #bf360c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Passenger & Rental Info</h2>
+
+    <label for="passengerName">Full Name</label>
+    <input type="text" id="passengerName" placeholder="Enter your full name" required>
+
+    <label for="passengerPhone">Phone Number</label>
+    <input type="tel" id="passengerPhone" placeholder="Enter your phone number" required>
+
+    <label for="pickupDate">Starting Date</label>
+    <input type="date" id="pickupDate" required>
+
+    <label for="dropDate">Ending Date</label>
+    <input type="date" id="dropDate" required>
+
+    <button onclick="savePassenger()">Proceed to Confirmation</button>
+  </div>
+
+  <script>
+    const pickupInput = document.getElementById('pickupDate');
+    const dropInput = document.getElementById('dropDate');
+
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const minDateStr = tomorrow.toISOString().split('T')[0];
+    pickupInput.min = minDateStr;
+    dropInput.min = minDateStr;
+
+    pickupInput.addEventListener('change', function() {
+      const pickupDate = new Date(this.value);
+      if (!this.value) return;
+
+      const maxDrop = new Date(pickupDate);
+      maxDrop.setDate(pickupDate.getDate() + 7);
+
+      const minDropStr = this.value;
+      const maxDropStr = maxDrop.toISOString().split('T')[0];
+
+      dropInput.min = minDropStr;
+      dropInput.max = maxDropStr;
+
+      // Optional: If drop date is out of new range, reset it
+      if (dropInput.value < minDropStr || dropInput.value > maxDropStr) {
+        dropInput.value = minDropStr;
+      }
+    });
+
+    function savePassenger() {
+      const name = document.getElementById('passengerName').value.trim();
+      const phone = document.getElementById('passengerPhone').value.trim();
+      const pickup = pickupInput.value;
+      const drop = dropInput.value;
+
+      if (!name || !phone || !pickup || !drop) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const details = { name, phone, pickup, drop };
+      localStorage.setItem('passengerDetails', JSON.stringify(details));
+      window.location.href = 'car-booking-status.html';
+    }
+  </script>
+
+</body>
+</html>

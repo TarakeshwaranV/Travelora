@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travelora - Navigation Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      color: #2c3e50;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      border-color: #0078d7;
+    }
+
+    .card img {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 1.2rem;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: #666;
+      margin-top: 0.5rem;
+    }
+
+    /* Green effect for completed card */
+    .completed {
+      background: #e9f9ee;
+      border-color: #28a745 !important;
+      box-shadow: 0 0 15px rgba(40, 167, 69, 0.5) !important;
+    }
+
+    .completed img {
+      filter: hue-rotate(80deg) saturate(2);
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.5rem 1rem;
+      }
+
+      .card img {
+        width: 50px;
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card" id="passengerCard" onclick="window.location.href='passenger-details.html'">
+      <img src="https://cdn-icons-png.flaticon.com/512/7542/7542396.png" alt="Passenger Details">
+      <h3>Passenger Details</h3>
+      <p>Manage passenger names, IDs, and contacts.</p>
+    </div>
+
+    <div class="card" id="transportCard" onclick="window.location.href='ttransport.html'">
+      <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="Transport">
+      <h3>Transport</h3>
+      <p>Select flights, trains, or cars for travel.</p>
+    </div>
+
+    <div class="card" id="hotelCard" onclick="window.location.href='hotel-reservation.html'">
+      <img src="https://cdn-icons-png.flaticon.com/512/2356/2356892.png" alt="Hotels">
+      <h3>Hotels & Reservations</h3>
+      <p>Reserve accommodations with ease and comfort.</p>
+    </div>
+
+    <div class="card" id="touristCard" onclick="window.location.href='tourist-spots.html'">
+      <img src="https://cdn-icons-png.flaticon.com/512/535/535239.png" alt="Tourist Spots">
+      <h3>Tourist Spots</h3>
+      <p>Explore places and plan visits efficiently.</p>
+    </div>
+  </div>
+
+  <script>
+    // Match the keys used when marking a step done in each respective page
+    if (localStorage.getItem("passenger-details") === "done") {
+      document.getElementById("passengerCard").classList.add("completed");
+    }
+
+    if (localStorage.getItem("transport") === "done") {  // ✅ Fixed key
+      document.getElementById("transportCard").classList.add("completed");
+    }
+
+    if (localStorage.getItem("hotel-reservation") === "done") {
+      document.getElementById("hotelCard").classList.add("completed");
+    }
+
+    if (localStorage.getItem("tourist-plan") === "done") {
+      document.getElementById("touristCard").classList.add("completed");
+    }
+  </script>
+
+</body>
+</html>

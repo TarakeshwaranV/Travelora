@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking Confirmation - Travelora</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      padding: 2rem;
+      background: linear-gradient(to right, #e1f5fe, #ffffff);
+      text-align: center;
+    }
+    .confirmation-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      max-width: 550px;
+      margin: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #0288d1;
+      margin-bottom: 1rem;
+    }
+    p {
+      text-align: left;
+      margin: 6px 0;
+      font-size: 1rem;
+      color: #333;
+    }
+    .total-price {
+      margin-top: 1rem;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #d32f2f;
+    }
+    button {
+      margin-top: 1.5rem;
+      background: #0288d1;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #01579b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="confirmation-box">
+    <h2>Booking Successful!</h2>
+    <div id="details"></div>
+    <p class="total-price" id="totalPrice"></p>
+    <button onclick="downloadPDF()">Download Booking PDF</button>
+  </div>
+
+  <script>
+  const car = JSON.parse(localStorage.getItem('selectedCar'));
+  const passenger = JSON.parse(localStorage.getItem('passengerDetails'));
+  const from = localStorage.getItem('tripFrom');
+  const to = localStorage.getItem('tripTo');
+
+  const pickupDate = new Date(passenger.pickup);
+  const dropDate = new Date(passenger.drop);
+  const timeDiff = dropDate - pickupDate;
+  const days = Math.max(1, Math.ceil(timeDiff / (1000 * 60 * 60 * 24)));
+  const totalPrice = car.price * days;
+
+  document.getElementById('details').innerHTML = `
+    <p><strong>Name:</strong> ${passenger.name}</p>
+    <p><strong>Phone:</strong> ${passenger.phone}</p>
+    <p><strong>Trip:</strong> ${from} → ${to}</p>
+    <p><strong>Car:</strong> ${car.name} (${car.type})</p>
+    <p><strong>Pickup:</strong> ${passenger.pickup}</p>
+    <p><strong>Drop-off:</strong> ${passenger.drop}</p>
+    <p><strong>Price per Day:</strong> ₹${car.price}</p>
+  `;
+
+  document.getElementById('totalPrice').innerText = `Total Price: ₹${totalPrice} (${days} day${days > 1 ? 's' : ''})`;
+
+  const bookingData = {
+    username: localStorage.getItem('username') || 'Guest',
+    carName: car.name,
+    carType: car.type,
+    from,
+    to,
+    pickupDate: passenger.pickup,
+    dropDate: passenger.drop,
+    passengers: [passenger],
+    totalDays: days,
+    price: totalPrice
+  };
+
+  window.addEventListener('load', () => {
+    fetch('http://localhost:5000/api/book-car', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bookingData)
+    })
+    .then(res => res.json())
+    .then(data => {
+      console.log('✅ Car booking saved:', data);
+    })
+    .catch(err => {
+      console.error('❌ Failed to save booking:', err);
+    });
+  });
+
+  function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(14);
+    doc.text("Travelora Car Booking Confirmation", 10, 15);
+    doc.setFontSize(12);
+    doc.text(`Name: ${passenger.name}`, 10, 30);
+    doc.text(`Phone: ${passenger.phone}`, 10, 40);
+    doc.text(`Trip: ${from} → ${to}`, 10, 50);
+    doc.text(`Car: ${car.name} (${car.type})`, 10, 60);
+    doc.text(`Pickup Date: ${passenger.pickup}`, 10, 70);
+    doc.text(`Drop-off Date: ${passenger.drop}`, 10, 80);
+    doc.text(`Price per Day: ₹${car.price}`, 10, 90);
+    doc.text(`Total Days: ${days}`, 10, 100);
+    doc.text(`Total Price: ₹${totalPrice}`, 10, 110);
+    doc.save("Travelora-Car-Booking.pdf");
+  }
+</script>
+
+
+</body>
+</html>

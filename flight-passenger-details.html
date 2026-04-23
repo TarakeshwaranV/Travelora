@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Passenger Details - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ffffff, #e0f7fa);
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+      color: #00796B;
+      margin-bottom: 2rem;
+    }
+    .details-box {
+      max-width: 700px;
+      margin: auto;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    .details-box p {
+      margin: 8px 0;
+      font-weight: 500;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="tel"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .primary-button {
+      background: linear-gradient(45deg, #00796B, #004d40);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .primary-button:hover {
+      background: linear-gradient(45deg, #004d40, #00332d);
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body>
+
+<h1>Flight Booking Details</h1>
+
+<div class="details-box">
+  <div id="flightInfo"></div>
+
+  <h3 style="margin-top: 20px;">Number of Tickets</h3>
+  <input type="number" id="ticketCount" placeholder="Enter number of tickets" min="1" />
+
+  <div id="passengerForms"></div>
+
+  <button class="primary-button" onclick="generatePassengerForms()">Proceed to Passenger Details</button>
+</div>
+
+<script>
+  const flightDataStr = localStorage.getItem('selectedFlight');
+  const username = localStorage.getItem('username') || 'Guest';
+  const flightData = flightDataStr ? JSON.parse(decodeURIComponent(flightDataStr)) : null;
+  const flightInfoDiv = document.getElementById('flightInfo');
+
+  if (flightData) {
+    const availableSeats = flightData.availableSeats ? flightData.availableSeats.split(',').length : 20;
+    flightInfoDiv.innerHTML = `
+      <p><strong>Airline:</strong> ${flightData.airline}</p>
+      <p><strong>Flight No:</strong> ${flightData.flightNumber}</p>
+      <p><strong>From:</strong> ${flightData.from}</p>
+      <p><strong>To:</strong> ${flightData.to}</p>
+      <p><strong>Date:</strong> ${flightData.date ? new Date(flightData.date).toLocaleDateString() : 'N/A'}</p>
+      <p><strong>Departure Time:</strong> ${flightData.departureTime}</p>
+      <p><strong>Class:</strong> ${flightData.class}</p>
+      <p><strong>Price:</strong> ₹${flightData.price}</p>
+      <p><strong>Available Seats:</strong> ${availableSeats}</p>
+    `;
+  } else {
+    flightInfoDiv.innerHTML = '<p>Flight details not found. Please go back and select a flight.</p>';
+  }
+
+  function generatePassengerForms() {
+    const ticketCount = parseInt(document.getElementById('ticketCount').value);
+    const availableSeats = flightData.availableSeats ? flightData.availableSeats.split(',').length : 20;
+
+    if (!ticketCount || ticketCount < 1) return;
+
+    if (ticketCount > availableSeats) {
+      alert(`Only ${availableSeats} seats are available.`);
+      return;
+    }
+
+    const passengerFormsDiv = document.getElementById('passengerForms');
+    passengerFormsDiv.innerHTML = `<h3 style="margin-top:20px;">Passenger Details</h3>`;
+
+    for (let i = 1; i <= ticketCount; i++) {
+      passengerFormsDiv.innerHTML += `
+        <div style="margin-top:15px;">
+          <h4 style="margin-bottom:10px;">Passenger ${i}</h4>
+          <label for="name${i}">Full Name</label>
+          <input type="text" id="name${i}" placeholder="Full Name" required>
+
+          <label for="aadhaar${i}">Aadhaar Number</label>
+          <input type="text" id="aadhaar${i}" placeholder="Aadhaar Number" required>
+
+          <label for="contact${i}">Contact Number</label>
+          <input type="tel" id="contact${i}" placeholder="Contact Number" required>
+        </div>
+      `;
+    }
+
+    passengerFormsDiv.innerHTML += `
+      <button class="primary-button" onclick="submitPassenger(${ticketCount})">Confirm Booking</button>
+    `;
+  }
+
+  function submitPassenger(count) {
+    const passengers = [];
+    for (let i = 1; i <= count; i++) {
+      const name = document.getElementById('name' + i).value.trim();
+      const aadhaar = document.getElementById('aadhaar' + i).value.trim();
+      const contact = document.getElementById('contact' + i).value.trim();
+
+      if (!name || !aadhaar || !contact) return;
+
+      passengers.push({ name, aadhaar, contact });
+    }
+
+    const bookingData = {
+      username: username,
+      flight: {
+        flightNumber: flightData.flightNumber,
+        airline: flightData.airline,
+        from: flightData.from,
+        to: flightData.to,
+        date: flightData.date || 'N/A',
+        departureTime: flightData.departureTime,
+        arrivalTime: flightData.arrivalTime || '',
+        class: flightData.class,
+        price: flightData.price * count
+      },
+      passengers,
+      bookingDate: new Date()
+    };
+
+    localStorage.setItem('passengerDetails', JSON.stringify(passengers));
+    localStorage.setItem('finalBooking', JSON.stringify(bookingData));
+
+    fetch('http://localhost:5000/api/book-flight', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bookingData)
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        window.location.href = 'flight-confirmation.html';
+      } else {
+        window.location.href = 'error.html';  // Optionally redirect to error page
+      }
+    })
+    .catch(() => {
+      window.location.href = 'error.html';
+    });
+  }
+</script>
+
+</body>
+</html>

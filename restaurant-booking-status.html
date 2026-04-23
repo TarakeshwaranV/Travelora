@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Restaurant Reservation Status - Travelora</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f9ff;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #0D47A1;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 1.1rem;
+      margin: 0.5rem 0;
+    }
+    button {
+      background: #43A047;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+    button:hover {
+      background: #388E3C;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Reservation Confirmed!</h1>
+    <div id="reservationDetails"></div>
+    <button onclick="downloadPDF()">Download Reservation PDF</button>
+  </div>
+
+  <script>
+    const reservation = JSON.parse(localStorage.getItem('bookedRestaurant'));
+    const detailsDiv = document.getElementById('reservationDetails');
+
+    if (reservation) {
+      detailsDiv.innerHTML = `
+        <p><strong>Restaurant:</strong> ${reservation.name}</p>
+        <p><strong>City:</strong> ${reservation.city}</p>
+        <p><strong>Cuisine:</strong> ${reservation.foodType}</p>
+        <p><strong>Contact:</strong> ${reservation.phone}</p>
+      `;
+    } else {
+      detailsDiv.innerHTML = "<p>No reservation details found.</p>";
+    }
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Restaurant Reservation Confirmation", 20, 20);
+
+      doc.setFontSize(12);
+      doc.text(`Restaurant: ${reservation.name}`, 20, 40);
+      doc.text(`City: ${reservation.city}`, 20, 50);
+      doc.text(`Cuisine: ${reservation.foodType}`, 20, 60);
+      doc.text(`Contact: ${reservation.phone}`, 20, 70);
+      doc.text("Thank you for booking with Travelora!", 20, 90);
+
+      doc.save("Restaurant-Reservation.pdf");
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 2000);
+    }
+  </script>
+
+</body>
+</html>

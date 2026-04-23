@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Travel History - Travelora</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+      padding: 2rem;
+      margin: 0;
+    }
+    h1 {
+      text-align: center;
+      color: #0D47A1;
+      margin-bottom: 1rem;
+    }
+    .history-container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .trip {
+      border-bottom: 1px solid #ccc;
+      padding: 1rem 0;
+      text-align: left;
+    }
+    .trip:last-child {
+      border-bottom: none;
+    }
+    .trip h3 {
+      margin: 0 0 5px 0;
+      color: #333;
+    }
+    .trip p {
+      margin: 2px 0;
+      color: #555;
+    }
+    .no-history {
+      text-align: center;
+      color: #777;
+      margin-top: 2rem;
+      font-style: italic;
+    }
+    .back-button {
+      display: block;
+      margin: 2rem auto 0;
+      background: #0D47A1;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      width: 200px;
+      text-align: center;
+    }
+    .back-button:hover {
+      background: #06397A;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Your Travel History</h1>
+
+  <div class="history-container" id="historyContainer">
+    Loading travel history...
+  </div>
+
+  <a class="back-button" href="profile.html">⬅ Back to Profile</a>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const username = localStorage.getItem('username');
+      const container = document.getElementById('historyContainer');
+
+      if (!username) {
+        container.innerHTML = '<p class="no-history">No user logged in.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:5000/user-travel-history?username=${username}`);
+        const data = await res.json();
+
+        if (res.ok && data.history.length > 0) {
+          const tripsHTML = data.history.map(trip => `
+            <div class="trip">
+              <h3>${trip.transport.toUpperCase()}</h3>
+              <p><strong>Route:</strong> ${trip.from} ➔ ${trip.to}</p>
+              <p><strong>Date:</strong> ${trip.date || 'Unknown Date'}</p>
+              <p><strong>Seats:</strong> ${trip.seats && trip.seats.length ? trip.seats.join(', ') : 'N/A'}</p>
+            </div>
+          `).join('');
+          container.innerHTML = tripsHTML;
+        } else {
+          container.innerHTML = '<p class="no-history">No travel history found.</p>';
+        }
+
+      } catch (error) {
+        console.error('❌ Error loading travel history:', error);
+        container.innerHTML = '<p class="no-history">Error loading history. Please try again later.</p>';
+      }
+    });
+  </script>
+
+</body>
+</html>

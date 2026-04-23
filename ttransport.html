@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travelora - Select Transport</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+    .section {
+      margin: 20px 0;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    .button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background-color: #1e3a8a;
+      color: white;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-size: 16px;
+    }
+    .button:hover {
+      background-color: #374fc1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Choose Your Transport</h2>
+    
+    <div class="section">
+      <label for="fromCity">From City:</label>
+      <select id="fromCity">
+        <option value="">--Select--</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <label for="transportType">Transport Type:</label>
+      <select id="transportType">
+        <option value="">--Select--</option>
+        <!-- Flight removed -->
+        <option value="Train">Train</option>
+        <option value="Bus">Bus</option>
+        <option value="Car">Car</option>
+      </select>
+    </div>
+
+    <div class="section" id="toExtra"></div>
+
+    <button class="button" onclick="confirmTransport()">Confirm and Continue ➜</button>
+  </div>
+
+  <script>
+    const tamilNaduCities = [
+      "Chennai", "Madurai", "Coimbatore", "Tiruchirappalli", "Salem", "Thanjavur", "Vellore",
+      "Tirunelveli", "Dindigul", "Kodaikanal", "Ooty", "Kanyakumari", "Rameswaram", "Pondicherry",
+      "Hogenakkal", "Yercaud", "Cuddalore", "Namakkal", "Karur", "Perambalur", "Virudhunagar",
+      "Nagapattinam", "Mayiladuthurai", "Tiruvarur", "Ariyalur", "Theni", "Tenkasi", "Kallakurichi",
+      "Krishnagiri", "Dharmapuri", "Sivakasi", "Nagercoil", "Thoothukudi"
+    ];
+
+    const fromCitySelect = document.getElementById("fromCity");
+
+    tamilNaduCities.forEach(city => {
+      const option = new Option(city, city);
+      fromCitySelect.appendChild(option);
+    });
+
+    function updatePassengerInfo() {
+      const toExtra = document.getElementById("toExtra");
+      toExtra.innerHTML = "";
+      const totalPassengers = JSON.parse(localStorage.getItem("tourPassengers"))?.length || 1;
+      toExtra.innerHTML += `<p><strong>Passengers:</strong> ${totalPassengers}</p>`;
+    }
+
+   function confirmTransport() {
+  const from = fromCitySelect.value;
+  const cities = JSON.parse(localStorage.getItem("selectedCities") || "[]");
+  const to = cities.length ? cities[0] : null; // First city selected
+  const type = document.getElementById("transportType").value;
+  const startDate = localStorage.getItem("startDate");
+  const endDate = localStorage.getItem("endDate");
+
+  if (!from || !to || !type || !startDate || !endDate) {
+    alert("Missing required data. Please make sure all fields are selected and trip details are set.");
+    return;
+  }
+
+  localStorage.setItem("tourFromCity", from);
+  localStorage.setItem("tourToCity", to);
+  localStorage.setItem("tourTransport", type);
+
+  window.location.href = "restaurant-selection.html";
+}
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updatePassengerInfo();
+    });
+  </script>
+</body>
+</html>

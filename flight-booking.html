@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Booking - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+      color: #00796B;
+      margin-bottom: 1rem;
+    }
+    .date-picker {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    input[type="date"] {
+      padding: 0.6rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-family: 'Poppins', sans-serif;
+    }
+    .airport-box {
+      max-width: 700px;
+      margin: auto;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    .airport-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .airport-box li {
+      background: #e0f2f1;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .airport-box button {
+      margin-top: 8px;
+      background: #00796B;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .airport-box button:hover {
+      background: #004d40;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Available Flights</h1>
+
+<div class="date-picker">
+  <label for="flightDate"><strong>Select Travel Date:</strong></label><br><br>
+  <input type="date" id="flightDate" required>
+</div>
+
+<div id="airportResults" class="airport-box">Please select a date to view flights.</div>
+
+<script>
+  const from = localStorage.getItem("tripFrom") || "Chennai";
+  const to = localStorage.getItem("tripTo") || "Coimbatore";
+  const resultBox = document.getElementById("airportResults");
+  const dateInput = document.getElementById("flightDate");
+
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.min = today;
+
+  function generateRandomFlightTime(selectedDate) {
+    const now = new Date();
+    const isToday = selectedDate === today;
+    let minHour = 0;
+
+    if (isToday) {
+      minHour = now.getHours() + 3;
+      if (minHour >= 23) minHour = 23;
+    }
+
+    const hour = Math.floor(Math.random() * (23 - minHour + 1)) + minHour;
+    const minute = Math.floor(Math.random() * 60);
+
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+
+  function bookFlight(flightData) {
+    localStorage.setItem('selectedFlight', JSON.stringify(flightData));
+    window.location.href = 'flight-passenger-details.html';
+  }
+
+  dateInput.addEventListener('change', () => {
+    const selectedDate = dateInput.value;
+
+    if (!from || !to || from === to) {
+      resultBox.innerHTML = `<h2>Invalid route selection. Please select different cities.</h2>`;
+      return;
+    }
+
+    resultBox.innerHTML = "<p style='text-align:center;'>Loading flights...</p>";
+
+    fetch(`http://localhost:5000/flights?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+      .then(response => response.json())
+      .then(flights => {
+        if (!flights || flights.length === 0) {
+          resultBox.innerHTML = `<h2>No flights found from ${from} to ${to}</h2>`;
+          return;
+        }
+
+        const randomFlights = flights.sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2);
+
+        let validFlightFound = false;
+        const flightList = randomFlights.map(flight => {
+          const randomTime = generateRandomFlightTime(selectedDate);
+          const flightDateTime = new Date(selectedDate + 'T' + randomTime);
+          const now = new Date();
+          const threeHoursLater = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+
+          if (flightDateTime >= threeHoursLater || selectedDate !== today) {
+            validFlightFound = true;
+
+            const flightData = {
+              flightNumber: flight.flightNumber,
+              airline: flight.airline,
+              from: flight.from,
+              to: flight.to,
+              departureTime: randomTime,
+              class: flight.class,
+              price: flight.price,
+              date: selectedDate
+            };
+
+            const encodedData = encodeURIComponent(JSON.stringify(flightData));
+
+            return `
+              <li>
+                <strong>${flight.airline}</strong> (${flight.class})<br>
+                Flight No: ${flight.flightNumber} | Departure: ${randomTime}<br>
+                ₹${flight.price}<br>
+                <button onclick='bookFlight(${JSON.stringify(flightData)})'>Book Now</button>
+              </li>
+            `;
+          } else {
+            return '';
+          }
+        }).filter(item => item !== '').join('');
+
+        if (validFlightFound) {
+          resultBox.innerHTML = `
+            <h2>Flights from ${from} to ${to}</h2>
+            <ul>${flightList}</ul>
+          `;
+        } else {
+          resultBox.innerHTML = `<h2>No flights available after 3 hours from now.</h2>`;
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        resultBox.innerHTML = '<h2>Error loading flight data</h2>';
+      });
+  });
+</script>
+
+</body>
+</html>

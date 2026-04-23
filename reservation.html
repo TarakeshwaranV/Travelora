@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travelora - Restaurant Reservation</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      color: #333;
+      margin: 0; padding: 2rem;
+    }
+    h1 {
+      color: #0D47A1;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    form {
+      max-width: 450px;
+      margin: 0 auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid #ccc;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    select:focus, input:focus {
+      border-color: #0D47A1;
+      outline: none;
+    }
+    button {
+      background: #0D47A1;
+      color: white;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #06397A;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Restaurant Reservation</h1>
+  <form id="reservationForm">
+    <label for="destination">Select Destination:</label>
+    <select id="destination" required>
+      <option value="" disabled selected>Choose your location</option>
+       <option>Chennai</option>
+    <option>Coimbatore</option>
+    <option>Madurai</option>
+    <option>Tiruchirappalli</option>
+    <option>Salem</option>
+    <option>Ambattur</option>
+    <option>Tirunelveli</option>
+    <option>Tiruppur</option>
+    <option>Avadi</option>
+    <option>Tiruvottiyur</option>
+    <option>Thoothukkudi</option>
+    <option>Nagercoil</option>
+    <option>Thanjavur</option>
+    <option>Pallavaram</option>
+    <option>Dindigul</option>
+    <option>Vellore</option>
+    <option>Tambaram</option>
+    <option>Cuddalore</option>
+    <option>Kancheepuram</option>
+    <option>Alandur</option>
+    <option>Erode</option>
+    <option>Tiruvannamalai</option>
+    <option>Kumbakonam</option>
+    <option>Rajapalayam</option>
+    <option>Kurichi</option>
+    <option>Madavaram</option>
+    <option>Pudukkottai</option>
+    <option>Hosur</option>
+    <option>Ambur</option>
+    <option>Karaikkudi</option>
+    <option>Neyveli</option>
+    <option>Nagapattinam</option>
+    </select>
+
+    <label for="foodPreference">Food Preference:</label>
+    <select id="foodPreference">
+      <option value="vegetarian">Vegetarian</option>
+      <option value="nonVeg">Non-Vegetarian</option>
+      <option value="seafood">Seafood</option>
+      <option value="spicy">Spicy</option>
+      <option value="desserts">Desserts</option>
+      <option value="vegan">Vegan</option>
+    </select>
+
+    <button type="submit">Find Restaurants</button>
+  </form>
+
+  <script>
+    document.getElementById('reservationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const destination = document.getElementById('destination').value;
+      const preference = document.getElementById('foodPreference').value;
+
+
+      localStorage.setItem('selectedDestination', destination);
+      localStorage.setItem('selectedPreference', preference);
+
+      window.location.href = "results.html"; 
+    });
+  </script>
+
+</body>
+</html>

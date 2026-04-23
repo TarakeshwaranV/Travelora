@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking Confirmation - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+      padding: 2rem;
+      text-align: center;
+    }
+    .confirmation-box {
+      max-width: 700px;
+      margin: auto;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #00796B;
+      margin-bottom: 1rem;
+    }
+    p {
+      margin: 8px 0;
+      font-weight: 500;
+    }
+    .primary-button {
+      background: linear-gradient(45deg, #00796B, #004d40);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .primary-button:hover {
+      background: linear-gradient(45deg, #004d40, #00332d);
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body>
+
+<div class="confirmation-box">
+  <h1>Booking Confirmed ✅</h1>
+  <div id="bookingDetails"></div>
+
+  <button class="primary-button" onclick="downloadPDF()">Download Confirmation</button>
+  <button class="primary-button" style="margin-top: 10px;" onclick="goHome()">Back to Home</button>
+</div>
+
+<script>
+  const bookingDataStr = localStorage.getItem('finalBooking');
+  const passengersStr = localStorage.getItem('passengerDetails');
+
+  const bookingData = bookingDataStr ? JSON.parse(bookingDataStr) : null;
+  const passengers = passengersStr ? JSON.parse(passengersStr) : [];
+
+  const detailsDiv = document.getElementById('bookingDetails');
+
+  if (bookingData && bookingData.flight) {
+    const flight = bookingData.flight;
+
+    detailsDiv.innerHTML = `
+      <p><strong>Airline:</strong> ${flight.airline}</p>
+      <p><strong>Flight No:</strong> ${flight.flightNumber}</p>
+      <p><strong>From:</strong> ${flight.from}</p>
+      <p><strong>To:</strong> ${flight.to}</p>
+      <p><strong>Date:</strong> ${flight.date ? new Date(flight.date).toLocaleDateString() : 'N/A'}</p>
+      <p><strong>Departure Time:</strong> ${flight.departureTime}</p>
+      <p><strong>Class:</strong> ${flight.class}</p>
+      <p><strong>Total Price:</strong> ₹${flight.price}</p>
+      <p><strong>Passengers:</strong></p>
+      <ul style="text-align: left;">
+        ${passengers.map((p, i) => `
+          <li>Passenger ${i + 1}: ${p.name}, Aadhaar: ${p.aadhaar}, Contact: ${p.contact}</li>
+        `).join('')}
+      </ul>
+    `;
+  } else {
+    detailsDiv.innerHTML = '<p>No booking details found.</p>';
+  }
+
+  function downloadPDF() {
+    if (!bookingData || !bookingData.flight) {
+      alert("No booking details to generate PDF.");
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const flight = bookingData.flight;
+
+    doc.setFontSize(18);
+    doc.text('Travelora Flight Booking Confirmation', 20, 20);
+
+    doc.setFontSize(12);
+    doc.text(`Airline: ${flight.airline}`, 20, 35);
+    doc.text(`Flight No: ${flight.flightNumber}`, 20, 42);
+    doc.text(`From: ${flight.from}`, 20, 49);
+    doc.text(`To: ${flight.to}`, 20, 56);
+    doc.text(`Date: ${flight.date ? new Date(flight.date).toLocaleDateString() : 'N/A'}`, 20, 63);
+    doc.text(`Departure Time: ${flight.departureTime}`, 20, 70);
+    doc.text(`Class: ${flight.class}`, 20, 77);
+    doc.text(`Total Price: ₹${flight.price}`, 20, 84);
+
+    doc.text('Passengers:', 20, 95);
+    passengers.forEach((p, index) => {
+      doc.text(`${index + 1}. ${p.name} (Aadhaar: ${p.aadhaar}, Contact: ${p.contact})`, 25, 105 + index * 8);
+    });
+
+    doc.save('Travelora_Booking.pdf');
+  }
+
+  function goHome() {
+    localStorage.removeItem('finalBooking');
+    localStorage.removeItem('passengerDetails');
+    window.location.href = 'index.html';
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travelora Checklist PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f0f8ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    .message {
+      font-size: 18px;
+      color: #00796b;
+    }
+  </style>
+</head>
+<body>
+  <div class="message">Generating your Travelora checklist PDF...</div>
+
+  <script>
+  window.onload = () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const checklist = JSON.parse(localStorage.getItem("finalChecklist")) || [];
+
+    doc.setFontSize(16);
+    doc.text("Your Travelora Checklist", 20, 20);
+
+    checklist.forEach((item, i) => {
+      doc.text(`• ${item}`, 20, 30 + i * 10);
+    });
+
+    doc.save("Travelora_Checklist.pdf");
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 2000);
+  };
+</script>
+
+</body>
+</html>

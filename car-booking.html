@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Car Selection - Travelora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #f9f9f9, #ffffff);
+      padding: 2rem;
+      margin: 0;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2.5rem;
+      font-weight: 600;
+      font-size: 2.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;  /* ✅ This ensures side spacing */
+      box-sizing: border-box;
+    }
+
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+
+    .card img {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #f5f5f5;
+      padding: 10px;
+    }
+
+    .card h3 {
+      margin-bottom: 0.7rem;
+      color: #222;
+      font-weight: 600;
+      font-size: 1.4rem;
+    }
+
+    .card p {
+      margin: 0.4rem 0;
+      color: #555;
+      font-size: 1rem;
+    }
+
+    .card button {
+      margin-top: auto;
+      background: #007BFF;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    .card button:hover {
+      background: #0056b3;
+    }
+
+    @media (max-width: 768px) {
+      h2 {
+        font-size: 2rem;
+      }
+
+      .card {
+        padding: 1.5rem;
+        min-height: 380px;
+      }
+
+      .card img {
+        width: 100px;
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Choose Your Car Rental</h2>
+  <div class="grid" id="carContainer"></div>
+<script>
+  const from = localStorage.getItem('tripFrom');
+  const to = localStorage.getItem('tripTo');
+
+ const cars = [
+  { 
+    name: 'ZoomCar', 
+    type: 'SUV', 
+    price: 1200, 
+    logo: 'https://tse4.mm.bing.net/th/id/OIP.Pnfzs6Q6GDtwqF_bo3qu-wHaEK?pid=Api&P=0&h=180' 
+  },
+  { 
+    name: 'Revv', 
+    type: 'Sedan', 
+    price: 1000, 
+    logo: 'https://static.vecteezy.com/system/resources/previews/009/129/425/original/rev-logo-rev-letter-rev-letter-logo-design-initials-rev-logo-linked-with-circle-and-uppercase-monogram-logo-rev-typography-for-technology-business-and-real-estate-brand-vector.jpg' 
+  },
+  { 
+    name: 'Drivezy', 
+    type: 'Hatchback', 
+    price: 800, 
+    logo: 'https://media.licdn.com/dms/image/v2/C510BAQFz0xsbxf-oXg/company-logo_200_200/company-logo_200_200/0/1630633026631/drivezy_logo?e=2147483647&v=beta&t=gQlBLQPL4sOxt1tTqIcuxn7ps8PtSWR0mak1j-6MbXw' 
+  },
+  { 
+    name: 'Myles', 
+    type: 'Crossover', 
+    price: 1500, 
+    logo: 'https://www.mylescars.com/images/logo.png' 
+  }
+];
+
+
+  const container = document.getElementById('carContainer');
+
+  cars.forEach(car => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${car.logo}" alt="${car.name} Logo">
+      <h3>${car.name}</h3>
+      <p><strong>Type:</strong> ${car.type}</p>
+      <p><strong>Price:</strong> ₹${car.price} / day</p>
+      <button onclick='bookCar(${JSON.stringify(car)})'>Book Now</button>
+    `;
+    container.appendChild(div);
+  });
+
+  function bookCar(car) {
+    localStorage.setItem('selectedCar', JSON.stringify(car));
+    window.location.href = 'car-passenger.html';
+  }
+</script>
+
+</body>
+</html>

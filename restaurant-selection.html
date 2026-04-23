@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Restaurant Results - Travelora</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #eef4ff;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0d47a1;
+    }
+
+    .info-bar {
+      text-align: center;
+      font-size: 1.1rem;
+      margin: 1rem auto 2rem;
+      color: #333;
+      background: #dce6f7;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    .results {
+      margin-top: 2rem;
+    }
+
+    .city-section {
+      margin-bottom: 3rem;
+    }
+
+    .city-title {
+      font-size: 1.5rem;
+      color: #0d47a1;
+      border-bottom: 2px solid #0d47a1;
+      margin-bottom: 1rem;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .card {
+      background: white;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 280px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .card.selected {
+      border: 3px solid #43a047;
+    }
+
+    .card img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      color: #0d47a1;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      margin: 0.3rem 0;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 0.5rem;
+      text-decoration: none;
+      color: #0d47a1;
+      font-weight: 500;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    .proceed-btn {
+      display: none;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .proceed-btn button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      background: #0d47a1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .proceed-btn button:hover {
+      background: #08306b;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Available Restaurants</h1>
+  <div class="info-bar">A room price for one day ranges from ₹1000 to ₹5000</div>
+
+  <div class="results" id="restaurantList"></div>
+
+  <!-- ✅ Proceed Button -->
+  <div class="proceed-btn" id="proceedBtn">
+    <button onclick="proceedToNext()">Proceed to Next Page</button>
+  </div>
+
+  <script>
+    const selectedCities = JSON.parse(localStorage.getItem("selectedCities")) || [];
+    const selectedRestaurants = {};
+    const foodPref = "Vegetarian";
+
+    localStorage.setItem("selectedFoodType", foodPref);
+
+    function getRandomPrice() {
+      return "₹" + (Math.floor(Math.random() * 4000) + 1000);
+    }
+
+    function loadRestaurants() {
+      const restaurantList = document.getElementById('restaurantList');
+      const proceedBtn = document.getElementById('proceedBtn');
+      restaurantList.innerHTML = "";
+      proceedBtn.style.display = "none";
+      Object.keys(selectedRestaurants).forEach(k => delete selectedRestaurants[k]);
+
+      if (selectedCities.length === 0) {
+        restaurantList.innerHTML = "<p style='color:red; text-align:center;'>No cities selected. Please go back and choose cities first.</p>";
+        return;
+      }
+
+      selectedCities.forEach(city => {
+        fetch(`http://localhost:5000/restaurants?city=${encodeURIComponent(city)}&preference=${encodeURIComponent(foodPref)}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.length > 0) {
+              const citySection = document.createElement('div');
+              citySection.className = 'city-section';
+
+              const title = document.createElement('div');
+              title.className = 'city-title';
+              title.textContent = city;
+
+              const cardsContainer = document.createElement('div');
+              cardsContainer.className = 'cards';
+
+              data.forEach(rest => {
+                const randomPrice = getRandomPrice();
+                rest.room_price = randomPrice;
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                  <img src="https://via.placeholder.com/80" alt="${rest.name}" />
+                  <h2>${rest.name}</h2>
+                  <p><strong>Room Price:</strong> ${randomPrice}</p>
+                  <p><strong>Phone:</strong> ${rest.phone || 'N/A'}</p>
+                  <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(rest.name + ", " + rest.city)}" target="_blank">🗺️ Get Route</a>
+                `;
+
+                card.addEventListener('click', () => {
+                  const allCards = cardsContainer.querySelectorAll('.card');
+                  allCards.forEach(c => c.classList.remove('selected'));
+                  card.classList.add('selected');
+                  selectedRestaurants[city] = rest;
+
+                  if (Object.keys(selectedRestaurants).length === selectedCities.length) {
+                    proceedBtn.style.display = "block";
+                  }
+                });
+
+                cardsContainer.appendChild(card);
+              });
+
+              citySection.appendChild(title);
+              citySection.appendChild(cardsContainer);
+              restaurantList.appendChild(citySection);
+            }
+          })
+          .catch(err => {
+            console.error("❌ Fetch error:", err);
+            restaurantList.innerHTML += `<p style='text-align:center; color: red;'>Error fetching data for ${city}.</p>`;
+          });
+      });
+    }
+
+    function proceedToNext() {
+      localStorage.setItem('selectedRestaurants', JSON.stringify(selectedRestaurants));
+
+      const loader = document.createElement('div');
+      loader.innerHTML = `
+        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                    background: rgba(255,255,255,0.8); display: flex;
+                    align-items: center; justify-content: center; z-index: 999;">
+          <div style="border: 6px solid #f3f3f3; border-top: 6px solid #0d47a1;
+                      border-radius: 50%; width: 50px; height: 50px;
+                      animation: spin 1s linear infinite;"></div>
+        </div>
+      `;
+      document.body.appendChild(loader);
+
+      setTimeout(() => {
+        window.location.href = 'toursim-spot.html';
+      }, 1500);
+    }
+
+    // Load restaurants on page load
+    window.onload = loadRestaurants;
+  </script>
+
+</body>
+</html>

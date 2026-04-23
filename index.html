@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travelora - Home</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body, html {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      height: 100%;
+      background-color: transparent;
+    }
+
+    /* NAVIGATION */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(20, 58, 112, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(20, 58, 112, 0.37);
+      z-index: 9999;
+      transition: background-color 0.3s ease;
+    }
+    .navbar:hover {
+      background: rgba(20, 58, 112, 0.75);
+    }
+    .logo {
+      color: #fff;
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+      cursor: default;
+      user-select: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.25rem 0;
+      position: relative;
+      transition: color 0.3s ease;
+      text-shadow: 0 0 5px rgba(0,0,0,0.5);
+    }
+    .nav-links a:hover {
+      color: #ffd700;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0%;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: #ffd700;
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      border-radius: 0;
+      filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.4));
+    }
+
+    .profile-icon img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      object-fit: cover;
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 10px #ffd700;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .profile-icon img:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #ffea00;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 2rem 2rem;
+      color: white;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80') no-repeat center/cover;
+      filter: blur(8px);
+      z-index: -1;
+      transform: scale(1.05);
+    }
+    .hero h1 {
+      font-size: 4.5rem;
+      font-weight: 900;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      margin-bottom: 1.5rem;
+    }
+    .hero-line {
+  font-size: 2.8rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  letter-spacing: 3px; 
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+    .hero-subline {
+      font-size: 1.7rem;
+      font-weight: 600;
+      line-height: 1.6;
+      max-width: 700px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .hero-title {
+  font-size: 5rem; /* Increased from 4rem */
+  font-weight: 900;
+  letter-spacing: 7px; /* Adds width via spacing */
+  margin-bottom: 1.5rem;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="navbar">
+    <div class="logo">Travelora</div>
+    
+    <div class="nav-links">
+      <a href="checklist.html">
+        <img src="https://cdn-icons-png.flaticon.com/128/768/768818.png" alt="Checklist" class="nav-icon" />
+        Checklist
+      </a>
+      <a href="transport.html">
+        <img src="https://cdn-icons-png.flaticon.com/128/1350/1350120.png" alt="Transport" class="nav-icon" />
+        Transport
+      </a>
+      <a href="tourism-start.html">
+        <img src="https://cdn-icons-png.flaticon.com/128/447/447031.png" alt="tourism" class="nav-icon" />
+        Tourism
+      </a>
+      <a href="reservation.html">
+        <img src="https://cdn-icons-png.flaticon.com/128/201/201426.png" alt="Reservation" class="nav-icon" />
+        Hotel
+      </a>
+    </div>
+
+    <a href="profile.html" class="profile-icon">
+      <img id="profileImage" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile" />
+    </a>
+  </header>
+
+  <section class="hero" style="min-height: 100vh; background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80') no-repeat center/cover; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; position: relative;">
+    <h1 style="font-size: 3.5rem; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Explore the World with Travelora</h1>
+    <p style="font-size: 1.3rem; max-width: 700px; text-shadow: 0 2px 5px rgba(0,0,0,0.5); margin-top: 1rem;">
+      Your perfect travel companion for planning checklists, destinations, transport, and reservations — all in one place.
+    </p>
+  </section>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const username = localStorage.getItem('username');
+      if (!username) return;
+
+      try {
+        const response = await fetch(`http://localhost:5000/user-profile?username=${encodeURIComponent(username)}`);
+        if (!response.ok) throw new Error('Network response not ok');
+
+        const data = await response.json();
+        let profileImage = data.profilePic || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+        if (profileImage.startsWith('/')) {
+          profileImage = `http://localhost:5000${profileImage}`;
+        }
+        document.getElementById('profileImage').src = profileImage;
+      } catch (err) {
+        console.error('Failed to load profile image:', err);
+        document.getElementById('profileImage').src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+      }
+    });
+  </script>
+
+</body>
+</html>

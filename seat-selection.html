@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Seat - Travelora</title>
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #f3f4f6;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    h2 {
+      color: #ef6c00;
+    }
+
+    input[type="number"] {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      width: 80px;
+      margin: 1rem 0;
+    }
+
+    .bus-container {
+      background: #e0f7fa;
+      padding: 2rem;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 1rem;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .seat {
+      width: 50px;
+      height: 50px;
+      background: #cfd8dc;
+      border-radius: 8px;
+      line-height: 50px;
+      cursor: pointer;
+      margin: 0 5px;
+      user-select: none;
+      font-weight: bold;
+    }
+
+    .seat.selected {
+      background: #ef6c00;
+      color: white;
+    }
+
+    .gap {
+      width: 40px;
+    }
+
+    #confirmBtn {
+      background: #ef6c00;
+      color: white;
+      padding: 0.6rem 1.4rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+
+    #confirmBtn:hover {
+      background: #e65100;
+    }
+
+    #busInfo {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .warning {
+      color: red;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Select Your Seat</h2>
+  <p id="busInfo"></p>
+
+  <label><strong>Number of seats to book:</strong></label><br>
+  <input type="number" id="seatCountInput" min="1" max="40" value="1" />
+  <p id="seatWarning" class="warning"></p>
+
+  <div class="bus-container" id="seatLayout"></div>
+
+  <button id="confirmBtn" disabled>Confirm Now</button>
+
+  <script>
+    const booking = JSON.parse(localStorage.getItem("selectedBus"));
+    const username = localStorage.getItem("loggedInUser");
+
+    if (!username) {
+      alert("⚠️ You must be logged in to book seats.");
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("busInfo").innerText = `🚌 ${booking.name} | ${booking.date} | ${booking.time}`;
+
+    const seatLayout = document.getElementById("seatLayout");
+    const seatInput = document.getElementById("seatCountInput");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const seatWarning = document.getElementById("seatWarning");
+
+    let selectedSeats = [];
+    let allowedSeats = parseInt(seatInput.value);
+
+    seatInput.addEventListener("input", () => {
+      allowedSeats = parseInt(seatInput.value);
+      if (allowedSeats < 1 || allowedSeats > 40) {
+        seatWarning.innerText = "Please choose between 1 and 40 seats.";
+        confirmBtn.disabled = true;
+      } else {
+        seatWarning.innerText = "";
+        resetSelection();
+      }
+    });
+
+    function resetSelection() {
+      selectedSeats = [];
+      confirmBtn.disabled = true;
+      document.querySelectorAll('.seat').forEach(seat => seat.classList.remove('selected'));
+    }
+
+    function generateSeats() {
+      seatLayout.innerHTML = "";
+      let seatNumber = 1;
+
+      for (let row = 0; row < 10; row++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "row";
+
+        for (let i = 0; i < 2; i++) {
+          rowDiv.appendChild(createSeat(seatNumber++));
+        }
+
+        const gap = document.createElement("div");
+        gap.className = "gap";
+        rowDiv.appendChild(gap);
+
+        for (let i = 0; i < 2; i++) {
+          rowDiv.appendChild(createSeat(seatNumber++));
+        }
+
+        seatLayout.appendChild(rowDiv);
+      }
+    }
+
+    function createSeat(number) {
+      const seat = document.createElement("div");
+      seat.className = "seat";
+      seat.innerText = number;
+
+      seat.onclick = () => {
+        if (seat.classList.contains("selected")) {
+          seat.classList.remove("selected");
+          selectedSeats = selectedSeats.filter(n => n !== number);
+        } else {
+          if (selectedSeats.length < allowedSeats) {
+            seat.classList.add("selected");
+            selectedSeats.push(number);
+          }
+        }
+
+        confirmBtn.disabled = selectedSeats.length !== allowedSeats;
+      };
+
+      return seat;
+    }
+
+    confirmBtn.onclick = () => {
+      const bookingData = {
+        username: username,
+        busName: booking.name,
+        from: booking.from,
+        to: booking.to,
+        date: booking.date,
+        time: booking.time,
+        type: booking.type,
+        price: booking.price,
+        seats: selectedSeats
+      };
+
+      localStorage.setItem("confirmedBooking", JSON.stringify(bookingData));
+
+      fetch("http://localhost:5000/save-bus-booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingData)
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log("✅ Booking saved:", data);
+          window.location.href = "booking-status.html";
+        })
+        .catch(err => {
+          console.error(" Booking failed:", err);
+          alert("Booking failed. Please try again.");
+        });
+    };
+
+    generateSeats();
+  </script>
+
+</body>
+</html>
